@@ -40,6 +40,8 @@ jobs:
           branch: ci-mutex-docs
 
       - name: "Identify which PRs are closed"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Look in docs/gdext and docs/gdnative repo for all directories starting with "pr-", e.g. "pr-1234".
           # Then, issue a GitHub API request to the repo (name of parent directory, "gdext" or "gdnative") to check if the PR is closed.
@@ -53,7 +55,10 @@ jobs:
             echo "Search in repo $repo..."
             for dir in $(find "docs/$repo" -mindepth 1 -maxdepth 1 -type d -name "pr-*"); do
               prNum=$(basename $dir | sed -E "s/pr-//")
-              restResult=$(curl --fail -s "https://api.github.com/repos/godot-rust/$repo/pulls/$prNum")
+              # Retry and use GH token to allow 5000 requests/h instead of 60.
+              restResult=$(curl --fail -s --retry 5 --retry-delay 5 --retry-all-errors \
+                -H "Authorization: Bearer $GITHUB_TOKEN" \
+                "https://api.github.com/repos/godot-rust/$repo/pulls/$prNum")
               #echo "   REST response: $restResult" 
               prState=$(echo "$restResult" | jq -r .state)
               echo "* PR #$prNum is $prState"
