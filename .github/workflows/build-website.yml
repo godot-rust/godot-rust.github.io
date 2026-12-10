@@ -109,6 +109,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: website/public
+          # New name for each attempt: artifacts from earlier attempts persist in the run, and deploy-pages fails on duplicates.
+          name: github-pages-${{ github.run_attempt }}
 
       - name: "Deploy to GitHub Pages"
         uses: actions/deploy-pages@v5
