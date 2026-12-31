@@ -28,9 +28,6 @@
     {# The below code is violating all frontend best practices and doesn't work well on mobile, but not too many users
     check out the docs page anyway. If someone has a better idea which is still maintainable, please open a PR! #}
 
-    {# Remove any 'gdnative' entries #}
-    {% set pages = pages | filter(attribute='extra.repo', value="gdext") %}
-
     {# Sort so that "master" always comes first #}
     {% set pages = pages | sort(attribute='extra.sort_key') | reverse() %}
     {# debug print { pages | json_encode(pretty=true) }#}
@@ -51,22 +48,24 @@
       ">{{ col_repo }}</h2>
       #}
 
+      {# Counts only shown pages; loop.index0 would include skipped 'gdnative' entries. #}
+      {% set_global shown_index = 0 %}
       {% for page in pages %}
-      {# debug print { loop.index0 }#}
+      {% if page.extra.repo != col_repo %}
+        {% continue %}
+      {% endif %}
+      {% set_global index = shown_index %}
+      {% set_global shown_index = shown_index + 1 %}
 
       {% if col == 'col_left' %}
-        {% if loop.index0 is odd %}
+        {% if index is odd %}
           {% continue %}
         {% endif %}
       {% elif col == 'col_right' %}
-        {% if loop.index0 is even %}
+        {% if index is even %}
           {% continue %}
         {% endif %}
       {% endif %}
-
-
-
-      {% if page.extra.repo == col_repo %}
 
       {# reverse: PR icon on the right in right column #}
       <div class="flex gap-x-2
@@ -146,7 +145,6 @@
       </div>
 
       </div>
-      {% endif %}
       {% endfor %}
     </div>
     {% endfor %}

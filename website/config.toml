@@ -22,6 +22,10 @@ generate_feeds = false
 # There is also a built-in template "rss.xml" that renders an RSS 2.0 feed.
 feed_filenames = ["atom.xml"]
 
+# Generated API doc pages contain PR titles -- don't evaluate them as Tera templates.
+# Globs are relative to the content directory.
+skip_content_templating = ["docs/*.md"]
+
 #taxonomies = [
 #    {name = "tags", paginate_by = 5, feed = true},
 #    {name = "categories", paginate_by = 5, feed = true},

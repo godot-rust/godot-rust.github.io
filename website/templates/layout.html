@@ -57,7 +57,7 @@
       {%- set c_page_image = get_url(path='godot-ferris-og-dark.png') -%}
 
       {#- For articles (that have a summary), use 'article' type, otherwise 'website' -#}
-      {% if page.extra.summary %}
+      {% if page and page.extra.summary %}
         {%- set c_page_type = 'article' -%}
       {% else %}
           {%- set c_page_type = 'website' -%}
@@ -94,6 +94,9 @@
       {% if section and section.generate_feeds %}
         <link rel="alternate" type="application/rss+xml" title="RSS" href="{{ current_path | safe }}atom.xml">
       {% endif %}
+
+      {% block page_head %}
+      {% endblock page_head %}
     </head>
   <body class="body-background dark:body-background flex flex-col h-screen justify-between">
   <!---------------------------------------------------------->
